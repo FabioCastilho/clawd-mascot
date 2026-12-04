@@ -1,0 +1,15 @@
+.venv*/
+__pycache__/
+*.pyc
+antigos/
+# modelos de voz (grandes): baixe à parte, veja o README
+voices/
+# widget do TabDeck (gerado por tools/tabdeck_widget.py)
+tabdeck/
+# skins desligadas: ficam só no computador (para reativar, mova a pasta de volta para skins/)
+skins-desativadas/
+# skins prontas: não vão para o git (centenas de PNGs). As públicas (luna, mari, rhay) ficam como .zip na
+# página de Releases (tag "skins"; baixe com ./install.sh --skins). Skins pessoais ficam só no computador.
+skins/
+# notas de trabalho locais
+CLAUDE.md

@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Description": "Deixa o mascote Clawd translúcido quando o mouse passa por cima dele",
+        "EnabledByDefault": true,
+        "Id": "clawd-transparente",
+        "License": "MIT",
+        "Name": "Clawd translúcido"
+    },
+    "X-Plasma-API": "javascript"
+}

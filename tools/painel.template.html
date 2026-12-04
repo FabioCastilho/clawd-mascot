@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-br">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clawd Painel</title>
+<style>
+:root{color-scheme:dark;--bg:#14111b;--pan:#1c1827;--pan2:#241f32;--line:#332d45;--tx:#efe8fb;--mut:#9a91b2;--ac:#ff9a3c;--ok:#5fd38d;--chk1:#2a2438;--chk2:#231e30}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}*{scrollbar-color:#3a3350 transparent}
+body{background:var(--bg);color:var(--tx);font:13px/1.35 system-ui,sans-serif;display:grid;grid-template-columns:270px 1fr;overflow:hidden}
+button,input,select{background:var(--pan2);color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font:inherit}
+button{cursor:pointer}button:hover{border-color:var(--ac)}
+button.on{background:var(--ac);color:#1a1208;border-color:var(--ac)}
+input[type=range]{padding:0;accent-color:var(--ac)}
+.mut{color:var(--mut)}
+
+/* lista lateral */
+aside{background:var(--pan);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+aside .busca{padding:10px;border-bottom:1px solid var(--line)}
+aside input{width:100%}
+#lista{overflow:auto;flex:1;padding-bottom:20px}
+.grp{display:flex;justify-content:space-between;padding:12px 12px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.item{display:flex;align-items:center;gap:10px;padding:5px 12px;cursor:pointer;border-left:3px solid transparent}
+.item:hover{background:var(--pan2)}
+.item.sel{background:#2d2314;border-left-color:var(--ac)}
+.item .th{width:44px;height:36px;flex:none;display:flex;align-items:flex-end;justify-content:center}
+.item img{max-width:44px;max-height:36px;image-rendering:pixelated}
+.item b{font-weight:600;display:block}.item small{color:var(--mut)}
+
+/* principal */
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--pan)}
+.bar .sp{flex:1}
+label{display:flex;gap:6px;align-items:center;color:var(--mut)}
+.tabs button{border-radius:7px 0 0 7px}.tabs button+button{border-radius:0 7px 7px 0;border-left:0}
+
+#vClipe{display:flex;flex-direction:column;flex:1;min-height:0}
+.palco{flex:1;min-height:160px;display:flex;align-items:center;justify-content:center;margin:12px 14px 0;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden}
+.fundo-xadrez{background:repeating-conic-gradient(var(--chk1) 0 25%,var(--chk2) 0 50%) 0 0/20px 20px}
+.fundo-escuro{background:#0d0b12}.fundo-claro{background:#ece7f5}.fundo-verde{background:#1d6b3b}
+#palco img{image-rendering:pixelated;max-width:none}
+#chao{position:absolute;left:0;right:0;border-top:1px dashed #ff9a3c88;pointer-events:none}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px}
+.info{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:0 14px 10px}
+.info div{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.info small{display:block;color:var(--mut);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.info b{font-family:ui-monospace,monospace;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+
+/* timeline */
+.tl{border-top:1px solid var(--line);background:var(--pan);padding:10px 14px 14px}
+.tl h3{margin:0 0 8px;font-size:12px;color:var(--mut);font-weight:600;display:flex;gap:10px;align-items:center}
+#tira{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.q{flex:none;width:92px;background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:4px;text-align:center;cursor:pointer}
+.q .im{height:64px;display:flex;align-items:flex-end;justify-content:center}
+.q img{max-width:100%;max-height:64px;image-rendering:pixelated}
+.q small{display:block;color:var(--mut);font-family:ui-monospace,monospace;font-size:11px}
+.q.now{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.q.flip small::after{content:" ⇋";color:var(--ac)}
+
+/* todas as cenas */
+#vGrade{display:none;flex:1;overflow:auto;padding:14px;grid-template-columns:repeat(auto-fill,minmax(var(--cel,170px),1fr));gap:12px;align-content:start}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;cursor:pointer}
+.card:hover{border-color:var(--ac)}
+.card .tela{height:var(--alt,120px);display:flex;align-items:flex-end;justify-content:center;border-radius:8px}
+.card img{image-rendering:pixelated;max-width:100%;max-height:100%}
+.card b{display:block;margin-top:6px}.card small{color:var(--mut)}
+.gt{grid-column:1/-1;margin:8px 0 0;font-size:12px;color:var(--ac);text-transform:uppercase;letter-spacing:.08em}
+body.grade #vClipe{display:none}body.grade #vGrade{display:grid}
+body.grade .so-clipe{display:none}body:not(.grade) .so-grade{display:none}
+kbd{background:var(--pan2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px}
+</style>
+
+<aside>
+  <div class="busca"><input id="q" placeholder="Buscar animação…  ( / )"></div>
+  <div id="lista"></div>
+</aside>
+
+<main>
+  <div class="bar">
+    <div class="tabs"><button id="tClipe" class="on">Clipe</button><button id="tGrade">Todas as cenas</button></div>
+    <label>Skin <select id="skin"></select></label>
+    <label>Fundo
+      <select id="fundo"><option value="xadrez">xadrez</option><option value="escuro">escuro</option><option value="claro">claro</option><option value="verde">verde</option></select>
+    </label>
+    <label class="so-clipe">Zoom <select id="zoom"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select>×</label>
+    <label class="so-grade">Tamanho <input id="cel" type="range" min="110" max="320" value="170" style="width:110px"></label>
+    <span class="sp"></span>
+    <span class="mut" id="cont"></span>
+    <span class="mut">atalhos: <kbd>espaço</kbd> <kbd>←</kbd><kbd>→</kbd> <kbd>↑</kbd><kbd>↓</kbd> <kbd>G</kbd></span>
+  </div>
+
+  <section id="vClipe">
+    <div class="palco fundo-xadrez" id="palco"><img id="big" alt=""><div id="chao" hidden></div></div>
+    <div class="ctl">
+      <button id="ant" title="quadro anterior (←)">‹ quadro</button>
+      <button id="play" class="on" style="min-width:90px">Pausar</button>
+      <button id="prox" title="próximo quadro (→)">quadro ›</button>
+      <label>FPS <input id="fps" type="range" min="1" max="24" step="0.5" style="width:140px"><b id="fpsv" style="color:var(--tx);min-width:34px"></b></label>
+      <label>Velocidade
+        <select id="vel"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      </label>
+      <label><input type="checkbox" id="pingpong"> vai-e-volta</label>
+      <label><input type="checkbox" id="mostraChao"> linha do chão</label>
+      <button id="resetFps">fps original</button>
+    </div>
+    <div class="info">
+      <div><small>Clipe</small><b id="iNome"></b></div>
+      <div><small>Grupo</small><b id="iGrupo"></b></div>
+      <div><small>Quadro</small><b id="iQuadro"></b></div>
+      <div><small>Arquivo</small><b id="iArq"></b></div>
+      <div><small>Duração do ciclo</small><b id="iDur"></b></div>
+    </div>
+    <div class="tl">
+      <h3>Timeline <span id="tlInfo" class="mut" style="font-weight:400"></span></h3>
+      <div id="tira"></div>
+    </div>
+  </section>
+
+  <section id="vGrade"></section>
+</main>
+
+<script>
+const D=__DADOS__, SK=__SKINS__;
+const $=s=>document.querySelector(s);
+const ORDEM=["Estado","Feliz","Ócio"];
+const st={sel:D[0].nome, skin:"", i:0, acc:0, playing:true, fps:null, dir:1, grade:false, busca:""};
+const tem={}; for(const k in SK) tem[k]=new Set(SK[k].quadros);
+const base=k=>k.replace("~",""), flip=k=>k[0]==="~";
+const src=k=>{const b=base(k); return (st.skin&&tem[st.skin].has(b))?`skins/${st.skin}/${b}.png`:`sprites/${b}.png`};
+const clip=()=>D.find(a=>a.nome===st.sel);
+const fpsAtual=()=>st.fps??clip().fps;
+const pinta=(im,k)=>{im.src=src(k); im.style.transform=flip(k)?"scaleX(-1)":""};
+
+// ---- skins
+{const s=$("#skin"); s.innerHTML='<option value="">padrão (Clawd)</option>'+Object.entries(SK).map(([k,v])=>`<option value="${k}">${v.nome}</option>`).join("");
+ s.onchange=()=>{st.skin=s.value; tudoPinta()}}
+
+// ---- lista lateral
+const thumbs=[];
+function montaLista(){
+  const L=$("#lista"); L.innerHTML=""; thumbs.length=0; let n=0;
+  for(const g of ORDEM){
+    const itens=D.filter(a=>a.grupo===g && a.nome.toLowerCase().includes(st.busca));
+    if(!itens.length) continue;
+    L.insertAdjacentHTML("beforeend",`<div class="grp"><span>${g}</span><span>${itens.length}</span></div>`);
+    for(const a of itens){ n++;
+      const el=document.createElement("div"); el.className="item"+(a.nome===st.sel?" sel":""); el.dataset.n=a.nome;
+      el.innerHTML=`<div class="th"><img alt=""></div><div><b>${a.nome}</b><small>${a.quadros.length}q · ${a.fps} fps</small></div>`;
+      el.onclick=()=>abre(a.nome); L.appendChild(el);
+      thumbs.push({a,im:el.querySelector("img"),i:0,acc:0});
+    }
+  }
+  $("#cont").textContent=n+" / "+D.length+" animações";
+  thumbs.forEach(t=>pinta(t.im,t.a.quadros[0]));
+}
+
+// ---- clipe aberto
+function abre(nome){
+  st.sel=nome; st.i=0; st.acc=0; st.fps=null; st.dir=1;
+  document.querySelectorAll(".item").forEach(e=>e.classList.toggle("sel",e.dataset.n===nome));
+  const sel=document.querySelector(".item.sel"); sel?.scrollIntoView({block:"nearest"});
+  if(st.grade) setGrade(false);
+  montaTira(); sincFps(); mostra();
+}
+function montaTira(){
+  const c=clip(), T=$("#tira"); T.innerHTML="";
+  c.quadros.forEach((k,i)=>{
+    const q=document.createElement("div"); q.className="q"+(flip(k)?" flip":""); q.dataset.i=i;
+    q.innerHTML=`<div class="im"><img alt=""></div><small>${i+1} · ${k}</small>`;
+    pinta(q.querySelector("img"),k);
+    q.onclick=()=>{st.playing=false; st.i=i; st.acc=0; sincPlay(); mostra()};
+    T.appendChild(q);
+  });
+  $("#tlInfo").textContent=`${c.quadros.length} quadros`;
+}
+function mostra(){
+  const c=clip(), k=c.quadros[st.i];
+  pinta($("#big"),k);
+  document.querySelectorAll(".q").forEach(q=>q.classList.toggle("now",+q.dataset.i===st.i));
+  document.querySelector(".q.now")?.scrollIntoView({block:"nearest",inline:"nearest"});
+  $("#iNome").textContent=c.nome; $("#iGrupo").textContent=c.grupo;
+  $("#iQuadro").textContent=`${st.i+1} / ${c.quadros.length}`;
+  $("#iArq").textContent=src(k).replace(/^.*\//,"")+(flip(k)?" (espelhado)":"");
+  $("#iDur").textContent=(c.quadros.length/fpsAtual()).toFixed(2)+" s";
+}
+function sincFps(){ $("#fps").value=fpsAtual(); $("#fpsv").textContent=fpsAtual(); }
+function sincPlay(){ const b=$("#play"); b.textContent=st.playing?"Pausar":"Tocar"; b.classList.toggle("on",st.playing); }
+function passo(d){
+  const n=clip().quadros.length; st.i=(st.i+d+n)%n; mostra();
+}
+function tudoPinta(){ thumbs.forEach(t=>pinta(t.im,t.a.quadros[t.i%t.a.quadros.length])); cards.forEach(c=>pinta(c.im,c.a.quadros[c.i%c.a.quadros.length])); montaTira(); mostra(); }
+function zoom(){ const z=+$("#zoom").value; $("#big").style.width=(160*z)+"px"; $("#big").style.height=(125*z)+"px"; atualizaChao(); }
+function atualizaChao(){ const c=$("#chao"); c.hidden=!$("#mostraChao").checked; const p=$("#palco"), im=$("#big"); if(!c.hidden){ c.style.top=(im.offsetTop+im.offsetHeight)+"px"; } }
+
+// ---- todas as cenas
+const cards=[];
+function montaGrade(){
+  const G=$("#vGrade"); G.innerHTML=""; cards.length=0;
+  for(const g of ORDEM){
+    const itens=D.filter(a=>a.grupo===g && a.nome.toLowerCase().includes(st.busca)); if(!itens.length) continue;
+    G.insertAdjacentHTML("beforeend",`<div class="gt">${g} · ${itens.length}</div>`);
+    for(const a of itens){
+      const c=document.createElement("div"); c.className="card";
+      c.innerHTML=`<div class="tela fundo-${$("#fundo").value}"><img alt=""></div><b>${a.nome}</b><small>${a.quadros.length} quadros · ${a.fps} fps</small>`;
+      c.onclick=()=>abre(a.nome); G.appendChild(c);
+      cards.push({a,im:c.querySelector("img"),i:0,acc:0});
+    }
+  }
+  cards.forEach(c=>pinta(c.im,c.a.quadros[0]));
+}
+function setGrade(v){
+  st.grade=v; document.body.classList.toggle("grade",v);
+  $("#tGrade").classList.toggle("on",v); $("#tClipe").classList.toggle("on",!v);
+  if(v) montaGrade(); else zoom();
+}
+
+// ---- loop de animação
+let ultimo=performance.now();
+function frame(now){
+  const dt=Math.min(.25,(now-ultimo)/1000); ultimo=now;
+  const v=+$("#vel").value;
+  if(!st.grade){
+    if(st.playing){
+      const c=clip(), n=c.quadros.length; st.acc+=dt*fpsAtual()*v;
+      while(st.acc>=1){ st.acc-=1;
+        if($("#pingpong").checked && n>1){ if(st.i+st.dir>=n||st.i+st.dir<0) st.dir*=-1; st.i+=st.dir; }
+        else st.i=(st.i+1)%n;
+        mostra();
+      }
+    }
+  } else for(const o of cards){ o.acc+=dt*o.a.fps*v; while(o.acc>=1){o.acc-=1;o.i++;pinta(o.im,o.a.quadros[o.i%o.a.quadros.length])} }
+  // miniaturas da lista (sempre vivas)
+  for(const o of thumbs){ o.acc+=dt*o.a.fps; while(o.acc>=1){o.acc-=1;o.i++;pinta(o.im,o.a.quadros[o.i%o.a.quadros.length])} }
+  requestAnimationFrame(frame);
+}
+
+// ---- eventos
+$("#q").oninput=e=>{st.busca=e.target.value.toLowerCase().trim(); montaLista(); if(st.grade) montaGrade()};
+$("#tClipe").onclick=()=>setGrade(false); $("#tGrade").onclick=()=>setGrade(true);
+$("#play").onclick=()=>{st.playing=!st.playing; sincPlay()};
+$("#ant").onclick=()=>{st.playing=false; sincPlay(); passo(-1)};
+$("#prox").onclick=()=>{st.playing=false; sincPlay(); passo(1)};
+$("#fps").oninput=e=>{st.fps=+e.target.value; $("#fpsv").textContent=st.fps; mostra()};
+$("#resetFps").onclick=()=>{st.fps=null; sincFps(); mostra()};
+$("#zoom").onchange=zoom; $("#mostraChao").onchange=atualizaChao;
+$("#cel").oninput=e=>{const w=+e.target.value; $("#vGrade").style.setProperty("--cel",w+"px"); $("#vGrade").style.setProperty("--alt",Math.round(w*.72)+"px")};
+$("#fundo").onchange=e=>{const f="fundo-"+e.target.value; $("#palco").className="palco "+f; document.querySelectorAll(".card .tela").forEach(t=>t.className="tela "+f)};
+$("#big").onload=atualizaChao;
+addEventListener("resize",atualizaChao);
+addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"&&e.target.type==="text"){ if(e.key==="Escape") e.target.blur(); return; }
+  if(e.key==="/"){ e.preventDefault(); $("#q").focus(); return; }
+  const vis=[...document.querySelectorAll(".item")].map(x=>x.dataset.n), pos=vis.indexOf(st.sel);
+  if(e.key===" "){ e.preventDefault(); st.playing=!st.playing; sincPlay(); }
+  else if(e.key==="ArrowRight"){ st.playing=false; sincPlay(); passo(1); }
+  else if(e.key==="ArrowLeft"){ st.playing=false; sincPlay(); passo(-1); }
+  else if(e.key==="ArrowDown"&&pos<vis.length-1){ e.preventDefault(); abre(vis[pos+1]); }
+  else if(e.key==="ArrowUp"&&pos>0){ e.preventDefault(); abre(vis[pos-1]); }
+  else if(e.key.toLowerCase()==="g") setGrade(!st.grade);
+});
+
+montaLista(); montaTira(); sincFps(); sincPlay(); zoom(); mostra();
+requestAnimationFrame(frame);
+</script>
